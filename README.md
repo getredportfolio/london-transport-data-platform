@@ -593,6 +593,22 @@ Potential extensions include:
 - introduce additional TfL datasets and transport modes
 - add analytical dashboards on top of the dbt marts
 
+### Planned: Optional Snowflake Analytics Backend
+
+PostgreSQL will remain the default database for ingestion, historical snapshot storage, local development, CI and dbt transformations. The existing pipeline must continue to work without a Snowflake account or paid cloud services.
+
+A later roadmap phase will explore Snowflake as an opt-in cloud data warehouse for analytical workloads, after the core reliability and disruption models are established.
+
+- [ ] Configure a Snowflake development warehouse, database, schemas and least-privilege access.
+- [ ] Implement incremental batch loading from PostgreSQL to Snowflake, preserving original observation timestamps and preventing duplicate snapshots on retries.
+- [ ] Add an optional dbt Snowflake target while retaining PostgreSQL as the default; adapt SQL where required.
+- [ ] Validate both platforms with data-quality tests and reconcile row counts, snapshot identifiers and reliability metrics.
+- [ ] Add an opt-in Airflow workflow for Snowflake loading, transformations and tests without changing the default hourly PostgreSQL workflow.
+- [ ] Document cost controls, warehouse auto-suspension, usage monitoring and how to disable the integration.
+- [ ] Evaluate the architecture during a time-limited free trial; any ongoing paid deployment requires a separate decision.
+
+This is a planned learning and cloud architecture extension, not a current scaling requirement. Snowflake is not required to run the project.
+
 ## Project Goal
 
 The project demonstrates an end-to-end data engineering workflow rather than only an API script:
