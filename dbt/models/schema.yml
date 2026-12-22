@@ -36,3 +36,23 @@ models:
         data_tests:
           - unique
           - not_null
+
+  - name: mart_line_reliability_by_hour
+    columns:
+      - name: line_id
+        data_tests:
+          - not_null
+
+      - name: hour_of_the_day
+        data_tests:
+          - not_null
+
+  - name: mart_line_reliability_by_day
+    columns:
+      - name: line_id
+        data_tests:
+          - not_null
+
+      - name: day_of_week
+        data_tests:
+          - not_null
