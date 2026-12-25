@@ -13,11 +13,7 @@ statuses as (
 SELECT
     lines.line_id,
     lines.line_name,
-    extract(
-        isodow
-        FROM
-            statuses.observed_at at time zone 'Europe/London'
-    ) as day_of_week,
+    {{ iso_day_of_week('statuses.observed_at') }} AS day_of_week,
     count(*) as total_observations,
     sum (
         CASE

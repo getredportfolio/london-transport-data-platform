@@ -2,8 +2,8 @@ version: 2
 
 sources:
   - name: tfl
-    database: tfl
-    schema: public
+    database: "{{ target.database if target.type == 'snowflake' else target.dbname }}"
+    schema: "{{ 'RAW' if target.type == 'snowflake' else 'public' }}"
 
     tables:
       - name: tube_lines
