@@ -7,10 +7,7 @@ from tfl_pipeline.validation import TubeLine, TubeStatusSnapshot
 
 
 def test_upsert_tube_line_to_postgres():
-    line = TubeLine(
-        id="integration-test",
-        name="Integration Test Line"
-    )
+    line = TubeLine(id="integration-test", name="Integration Test Line")
     connection = get_connection()
     cursor = connection.cursor()
 
@@ -34,6 +31,7 @@ def test_upsert_tube_line_to_postgres():
         connection.commit()
         cursor.close()
         connection.close()
+
 
 def test_insert_tube_status_snapshots_appends_history():
     line = TubeLine(

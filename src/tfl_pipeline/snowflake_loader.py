@@ -13,7 +13,7 @@ def fetch_tube_lines():
         return cursor.fetchall()
 
 
-def fetch_tube_status_snapshots():
+def fetch_tube_status_snapshots(watermark=0):
     with get_connection() as connection, connection.cursor() as cursor:
         sql = """
             SELECT
@@ -23,9 +23,11 @@ def fetch_tube_status_snapshots():
                 status_severity,
                 status_description
             FROM tube_status_snapshots
+            WHERE snapshot_id > %s
+            ORDER BY snapshot_id ASC
         """
 
-        cursor.execute(sql)
+        cursor.execute(sql, (watermark,))
         return cursor.fetchall()
 
 
@@ -61,14 +63,13 @@ def load_tube_lines(tube_lines):
                 (line_id, line_name, ingested_at.isoformat()),
             )
 
+
 def load_tube_status_snapshots(snapshots, batch_size=500):
     with get_snowflake_connection() as connection, connection.cursor() as cursor:
         for start in range(0, len(snapshots), batch_size):
             batch = snapshots[start : start + batch_size]
 
-            placeholders = ", ".join(
-                ["(%s, %s, %s, %s, %s)"] * len(batch)
-            )
+            placeholders = ", ".join(["(%s, %s, %s, %s, %s)"] * len(batch))
 
             sql = f"""
                 MERGE INTO TFL_DB.RAW.TUBE_STATUS_SNAPSHOTS AS target
@@ -116,3 +117,27 @@ def load_tube_status_snapshots(snapshots, batch_size=500):
                 )
 
             cursor.execute(sql, tuple(params))
+
+
+def get_snapshot_watermark():
+    with get_snowflake_connection() as connection, connection.cursor() as cursor:
+        sql = """
+            SELECT COALESCE(MAX(snapshot_id), 0)
+            FROM TFL_DB.RAW.TUBE_STATUS_SNAPSHOTS
+        """
+
+        cursor.execute(sql)
+        return cursor.fetchone()[0]
+
+
+def sync_to_snowflake():
+    tube_lines = fetch_tube_lines()
+    load_tube_lines(tube_lines)
+
+    watermark = get_snapshot_watermark()
+    snapshots = fetch_tube_status_snapshots(watermark)
+
+    if snapshots:
+        load_tube_status_snapshots(snapshots)
+
+    return len(snapshots)

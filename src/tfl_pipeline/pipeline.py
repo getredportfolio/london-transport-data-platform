@@ -9,7 +9,6 @@ logger = logging.getLogger(__name__)
 
 def run_ingestion():
 
-
     logger.info("Starting TfL ingestion")
 
     tube_lines_data = fetch_tube_lines()

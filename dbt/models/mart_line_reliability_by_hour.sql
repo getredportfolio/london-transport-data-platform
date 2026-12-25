@@ -16,7 +16,7 @@ SELECT
     extract(
         hour
         from
-            statuses.observed_at at time zone 'Europe/London'
+            {{ to_london_time('statuses.observed_at') }}
     ) as hour_of_the_day,
     count(*) as total_observations,
     sum(
