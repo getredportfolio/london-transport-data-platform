@@ -2,22 +2,24 @@ from pydantic import BaseModel
 
 
 class TubeLine(BaseModel):
-    id : str
-    name : str
+    id: str
+    name: str
 
 
 def validate_tube_lines(data):
     results = []
     for line in data:
-        result = TubeLine(**line) #converting each item in the dictionary to an object
+        result = TubeLine(**line)  # converting each item in the dictionary to an object
         results.append(result)
 
     return results
+
 
 class TubeStatusSnapshot(BaseModel):
     line_id: str
     status_severity: int
     status_description: str
+
 
 def validate_tube_statuses(data):
     results = []
@@ -31,11 +33,3 @@ def validate_tube_statuses(data):
             results.append(result)
 
     return results
-        
-
-
-
-
-
-
-

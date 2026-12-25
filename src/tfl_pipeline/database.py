@@ -6,7 +6,6 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-
 def get_connection():
     postgres_host = os.getenv("POSTGRES_HOST")
     postgres_port = int(os.getenv("POSTGRES_PORT", "5432"))
@@ -41,6 +40,7 @@ def upsert_tube_lines(lines):
     cursor.close()
     connection.close()
 
+
 def insert_tube_status_snapshots(snapshots):
     connection = get_connection()
     cursor = connection.cursor()
@@ -55,11 +55,9 @@ def insert_tube_status_snapshots(snapshots):
     """
 
     for snapshot in snapshots:
-        cursor.execute(sql, (
-            snapshot.line_id,
-            snapshot.status_severity,
-            snapshot.status_description
-        ),
+        cursor.execute(
+            sql,
+            (snapshot.line_id, snapshot.status_severity, snapshot.status_description),
         )
 
     connection.commit()

@@ -22,7 +22,6 @@ def test_upsert_tube_lines(mock_get_connection):
     mock_cursor.execute.assert_any_call(
         ANY,
         ("victoria", "Victoria"),
-
     )
     mock_cursor.execute.assert_any_call(
         ANY,
@@ -35,8 +34,12 @@ def test_upsert_tube_lines(mock_get_connection):
 
 @patch("tfl_pipeline.database.get_connection")
 def test_insert_tube_status_snapshots(mock_get_connection):
-    central = TubeStatusSnapshot(line_id="central", status_severity=8, status_description="Minor Delays")
-    victoria = TubeStatusSnapshot(line_id="victoria", status_severity=10, status_description="Good Service")
+    central = TubeStatusSnapshot(
+        line_id="central", status_severity=8, status_description="Minor Delays"
+    )
+    victoria = TubeStatusSnapshot(
+        line_id="victoria", status_severity=10, status_description="Good Service"
+    )
     snapshots = [central, victoria]
 
     mock_connection = mock_get_connection.return_value
@@ -54,7 +57,4 @@ def test_insert_tube_status_snapshots(mock_get_connection):
         ("central", 8, "Minor Delays"),
     )
 
-    mock_cursor.execute.assert_any_call(
-        ANY,
-        ("victoria", 10, "Good Service")
-    )
+    mock_cursor.execute.assert_any_call(ANY, ("victoria", 10, "Good Service"))
