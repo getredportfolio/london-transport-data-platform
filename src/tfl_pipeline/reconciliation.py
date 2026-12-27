@@ -7,6 +7,7 @@ MART_CONFIG = {
     "mart_line_reliability": ("line_id",),
     "mart_line_reliability_by_hour": ("line_id", "hour_of_the_day"),
     "mart_line_reliability_by_day": ("line_id", "day_of_week"),
+    "mart_line_reliability_windows": ("line_id",),
 }
 
 

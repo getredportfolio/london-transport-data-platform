@@ -12,4 +12,4 @@ COPY --chown=airflow:root dbt/profiles.airflow.yml ./dbt/profiles.yml
 
 RUN pip install --no-cache-dir \
     "apache-airflow==${AIRFLOW_VERSION}" \
-    -e ".[dev]"
+    -e ".[dev,snowflake]"

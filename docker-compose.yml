@@ -13,11 +13,25 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
 
+      SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT}
+      SNOWFLAKE_USER: ${SNOWFLAKE_USER}
+      SNOWFLAKE_ROLE: ${SNOWFLAKE_ROLE}
+      SNOWFLAKE_WAREHOUSE: ${SNOWFLAKE_WAREHOUSE}
+      SNOWFLAKE_DATABASE: ${SNOWFLAKE_DATABASE}
+      SNOWFLAKE_SCHEMA: RAW
+      SNOWFLAKE_PRIVATE_KEY_PATH: /opt/airflow/keys/tfl_rsa_key.p8
+      SNOWFLAKE_PRIVATE_KEY_PASSPHRASE: ${SNOWFLAKE_PRIVATE_KEY_PASSPHRASE}
+      DBT_ENV_SECRET_SNOWFLAKE_PASSPHRASE: ${SNOWFLAKE_PRIVATE_KEY_PASSPHRASE}
+
     ports:
       - "8080:8080"
 
     volumes:
       - ./airflow/dags:/opt/airflow/dags
+      - type: bind
+        source: ${SNOWFLAKE_PRIVATE_KEY_PATH}
+        target: /opt/airflow/keys/tfl_rsa_key.p8
+        read_only: true
 
     depends_on:
       postgres:
