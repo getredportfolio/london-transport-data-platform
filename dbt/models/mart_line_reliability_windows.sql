@@ -3,12 +3,14 @@ with lines as (
     select * from {{ref('stg_tube_lines')}}
 ),
 statuses as (
-    select * from {{ref('stg_tube_status_snapshots')}}
+    select *
+    from {{ ref('stg_tube_status_snapshots') }}
+    where observed_at <= {{ reliability_as_of() }}
 ) select lines.line_id, lines.line_name,
 
 sum (
     case 
-    when statuses.observed_at >= current_timestamp - interval '7 days'
+    when statuses.observed_at >= {{ reliability_as_of() }} - interval '168 hours'
     then 1
     else 0
     end
@@ -16,7 +18,7 @@ sum (
 
 sum (
     case
-    when statuses.observed_at >= current_timestamp - interval '7 days'
+    when statuses.observed_at >= {{ reliability_as_of() }} - interval '168 hours'
     and statuses.status_severity = 10
     then 1
     else 0
@@ -27,7 +29,7 @@ round(
     100.0
     * sum(
         case
-            when statuses.observed_at >= current_timestamp - interval '7 days'
+            when statuses.observed_at >= {{ reliability_as_of() }} - interval '168 hours'
                 and statuses.status_severity = 10
             then 1
             else 0
@@ -36,7 +38,7 @@ round(
     / nullif(
         sum(
             case
-                when statuses.observed_at >= current_timestamp - interval '7 days'
+                when statuses.observed_at >= {{ reliability_as_of() }} - interval '168 hours'
                 then 1
                 else 0
             end
@@ -48,7 +50,7 @@ round(
 
 sum (
     case 
-    when statuses.observed_at >= current_timestamp - interval '30 days'
+    when statuses.observed_at >= {{ reliability_as_of() }} - interval '720 hours'
     then 1
     else 0
     end
@@ -56,7 +58,7 @@ sum (
 
 sum (
     case
-    when statuses.observed_at >= current_timestamp - interval '30 days'
+    when statuses.observed_at >= {{ reliability_as_of() }} - interval '720 hours'
     and statuses.status_severity = 10
     then 1
     else 0
@@ -67,7 +69,7 @@ round(
     100.0
     * sum(
         case
-            when statuses.observed_at >= current_timestamp - interval '30 days'
+            when statuses.observed_at >= {{ reliability_as_of() }} - interval '720 hours'
                 and statuses.status_severity = 10
             then 1
             else 0
@@ -76,7 +78,7 @@ round(
     / nullif(
         sum(
             case
-                when statuses.observed_at >= current_timestamp - interval '30 days'
+                when statuses.observed_at >= {{ reliability_as_of() }} - interval '720 hours'
                 then 1
                 else 0
             end
@@ -88,7 +90,7 @@ round(
 
 sum (
     case 
-    when statuses.observed_at >= current_timestamp - interval '90 days'
+    when statuses.observed_at >= {{ reliability_as_of() }} - interval '2160 hours'
     then 1
     else 0
     end
@@ -96,7 +98,7 @@ sum (
 
 sum (
     case
-    when statuses.observed_at >= current_timestamp - interval '90 days'
+    when statuses.observed_at >= {{ reliability_as_of() }} - interval '2160 hours'
     and statuses.status_severity = 10
     then 1
     else 0
@@ -107,7 +109,7 @@ round(
     100.0
     * sum(
         case
-            when statuses.observed_at >= current_timestamp - interval '90 days'
+            when statuses.observed_at >= {{ reliability_as_of() }} - interval '2160 hours'
                 and statuses.status_severity = 10
             then 1
             else 0
@@ -116,7 +118,7 @@ round(
     / nullif(
         sum(
             case
-                when statuses.observed_at >= current_timestamp - interval '90 days'
+                when statuses.observed_at >= {{ reliability_as_of() }} - interval '2160 hours'
                 then 1
                 else 0
             end
